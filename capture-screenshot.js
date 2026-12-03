@@ -23,6 +23,22 @@ async function captureScreenshot(url) {
             }
             startWaitingForEvents();
             await targetPage.goto(url);
+
+            // Set the localStorage data to avoid showing the analytics banner
+            await targetPage.evaluate(() => {
+                localStorage.setItem('np_analytics_consent', JSON.stringify({ value: 'denied', timestamp: Date.now() }));
+            });
+
+            /*
+            const localStorageData = await targetPage.evaluate(() => {
+              return Object.assign({}, window.localStorage);
+            });
+            console.log('Current localStorage:', localStorageData);
+            */
+
+            // reload the page to have it recognize the localStorage data
+            await targetPage.reload({ waitUntil: 'networkidle2' });
+
             await Promise.all(promises);
         }
         await waitTillHTMLRendered(page)
